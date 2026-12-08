@@ -26,7 +26,17 @@ const WINDOWS = [
   { hours: 1, label: "1h" },
   { hours: 24, label: "24h" },
   { hours: 168, label: "7d" },
+  // 720 hours is also the API's ceiling, so this is the widest window
+  // the dashboard can ask for.
+  { hours: 720, label: "1m" },
 ];
+
+/** "over 720h" is technically right and reads badly. */
+function windowLabel(hours: number): string {
+  if (hours >= 720) return "30 days";
+  if (hours >= 24 && hours % 24 === 0) return `${hours / 24} days`;
+  return `${hours}h`;
+}
 
 export function AnalyticsDashboard() {
   const [hours, setHours] = useState(24);
@@ -112,7 +122,7 @@ function Dashboard({ d }: { d: Analytics }) {
           icon={<Activity size={15} />}
           label="Requests"
           value={formatNumber(t.requests)}
-          sub={`over ${d.window_hours}h`}
+          sub={`over ${windowLabel(d.window_hours)}`}
         />
         <Kpi
           icon={<Clock size={15} />}
