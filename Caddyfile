@@ -16,3 +16,8 @@
 		reverse_proxy web:3000
 	}
 }
+
+# This server also fronts sites that have nothing to do with this project.
+# Their blocks live in /opt/rag/conf.d on the server and are NOT in this repo,
+# so the deploy's scp of this file cannot wipe them -- which it did once.
+import /etc/caddy/conf.d/*.caddy

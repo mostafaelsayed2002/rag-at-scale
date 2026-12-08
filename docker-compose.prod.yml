@@ -19,6 +19,9 @@ services:
       SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN, e.g. rag.example.com}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Site blocks for unrelated apps on this host. Owned by the server, not
+      # by this repo, so a deploy leaves them alone.
+      - ./conf.d:/etc/caddy/conf.d:ro
       # Certificates live here. Losing them means asking Let's Encrypt again,
       # which is rate-limited, so they get a volume of their own.
       - caddy_data:/data
@@ -27,6 +30,11 @@ services:
       - api
       - web
     restart: unless-stopped
+    networks:
+      - default
+      # Reaching rr-research-agent. Declared here because `up -d` recreates
+      # the container, and a recreate drops any network attached by hand.
+      - rr-https
 
   postgres:
     image: pgvector/pgvector:pg16
@@ -108,8 +116,14 @@ services:
       - api
     restart: unless-stopped
 
-# No networks section: the default network is private to this project, and
-# only Caddy publishes ports. Postgres and Redis are unreachable from outside.
+# The default network is private to this project, and only Caddy publishes
+# ports, so Postgres and Redis are unreachable from outside. rr-https is an
+# existing network owned by another compose project; Caddy joins it to proxy
+# that app, and nothing here creates or removes it.
+networks:
+  default:
+  rr-https:
+    external: true
 
 volumes:
   pgdata:

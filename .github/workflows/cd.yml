@@ -88,7 +88,7 @@ jobs:
         # Oracle's Ubuntu image logs in as "ubuntu", not root. /opt/rag is
         # owned by that user and it is in the docker group.
         run: |
-          ssh ubuntu@${{ vars.SERVER_HOST }} 'mkdir -p /opt/rag/db/migrations'
+          ssh ubuntu@${{ vars.SERVER_HOST }} 'mkdir -p /opt/rag/db/migrations /opt/rag/conf.d'
           scp docker-compose.prod.yml Caddyfile ubuntu@${{ vars.SERVER_HOST }}:/opt/rag/
           scp db/migrations/*.sql ubuntu@${{ vars.SERVER_HOST }}:/opt/rag/db/migrations/
 
